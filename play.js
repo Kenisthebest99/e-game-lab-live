@@ -153,7 +153,7 @@ function addPart(k,x,y,source={}){
  if(P.length>=24)return tell('桌上已經有 24 個元件。先移走幾個吧！')
  let best=Infinity,pos
  for(let i=110;i<=890;i+=30)for(let j=90;j<=H-85;j+=20){
- if(P.some(p=>Math.abs(p.x-i)<195&&Math.abs(p.y-j)<148))continue
+ if(P.some(p=>Math.abs(p.x-i)<200&&Math.abs(p.y-j)<172))continue
  const d=Math.hypot(x-i,y-j)
  if(d<best){best=d;pos=[i,j]}
  }
@@ -179,7 +179,10 @@ board.onpointermove=e=>{
  const [x,y]=point(e),{type,i,p}=drag,dx=x-drag.x,dy=y-drag.y
  if(!drag.moved&&Math.hypot(dx,dy)<10)return
  drag.moved=true
- if(type==='pin')$('lead').setAttribute('d','M'+pin(i).join(' ')+' L'+x+' '+y)
+ if(type==='pin'){
+  const end=P.flatMap((_,k)=>[2*k,2*k+1]).find(j=>j!==i&&Math.hypot(pin(j)[0]-x,pin(j)[1]-y)<44)
+  $('lead').setAttribute('d',end===undefined?'M'+pin(i).join(' ')+' L'+x+' '+y:wireRouter()(i,end))
+ }
  if(type==='part'){[P[i].x,P[i].y]=clamp(p.x+dx,p.y+dy);draw()}
 }
 board.onpointercancel=()=>{if(drag?.type==='part')P[drag.i]=drag.p;drag=null;draw()}
@@ -197,7 +200,7 @@ board.onpointerup=e=>{
  else if(type==='part'){
  if(!moved)return inspect(i)
  const target=P[i];P[i]=p
- if(!P.some((q,j)=>j!==i&&Math.abs(q.x-target.x)<190&&Math.abs(q.y-target.y)<132)){save();P[i]=target}
+ if(!P.some((q,j)=>j!==i&&Math.abs(q.x-target.x)<200&&Math.abs(q.y-target.y)<172)){save();P[i]=target}
  draw()
  }
 }

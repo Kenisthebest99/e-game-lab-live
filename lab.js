@@ -194,10 +194,11 @@ function draw(){
  $('free').classList.toggle('active',level===FREE)
  $('title').textContent=(level<FREE?String(level+1).padStart(2,'0')+'　':'')+jobs[level][0]
  let s='<defs><radialGradient id="halo"><stop stop-color="#fffab0"/><stop offset="1" stop-color="#ffab00" stop-opacity="0"/></radialGradient></defs>'
+ const route=wireRouter()
  W.forEach(([a,b],i)=>{
- const [x,y]=pin(a),[X,Y]=pin(b),bend=y===Y?(y>H-120?-110:100):0
- const path=(a>>1)===(b>>1)?'M'+x+' '+y+' q'+(X-x)/2+' '+(y>H-120?-216:132)+' '+(X-x)+' 0':'M'+x+' '+y+' C'+x+' '+((y+Y)/2+bend)+' '+X+' '+((y+Y)/2+bend)+' '+X+' '+Y
- s+='<g data-wire="'+i+'" class="wire" stroke-linecap="round" fill="none"><path d="'+path+'" stroke="#071f2d" stroke-width="19"/><path d="'+path+'" stroke="'+['#ff785e','#5ee2ca','#ffd062','#8abaff'][i%4]+'" stroke-width="12"/>'
+ const path=route(a,b)
+
+ s+='<g data-wire="'+i+'" class="wire" stroke-linecap="round" fill="none"><path d="'+path+'" stroke="#071f2d" stroke-width="19"/><path d="'+path+'" stroke="'+['#ff785e','#5ee2ca','#ffd062','#8abaff','#ef9af5','#b2ed71','#ffae55','#87eaff'][i%8]+'" stroke-width="12"/>'
  if(r&&Math.abs(r.current[i])>.001)s+='<path class="flow" style="animation-direction:'+(r.current[i]>0?'normal':'reverse')+'" d="'+path+'" stroke="white" stroke-width="5"/>'
  s+='</g>'
  })
