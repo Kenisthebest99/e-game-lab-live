@@ -168,7 +168,7 @@ function point(e){
  return [Math.round(p.x),Math.round(p.y)]
 }
 function clamp(x,y){return [Math.max(110,Math.min(890,x)),Math.max(90,Math.min(H-85,y))]}
-function addPart(k,x,y){
+function addPart(k,x,y,source={}){
  if(P.length>=24)return tell('桌上已經有 24 個元件。先移走幾個吧！')
  let best=Infinity,pos
  for(let i=110;i<=890;i+=30)for(let j=90;j<=H-85;j+=20){
@@ -177,7 +177,7 @@ function addPart(k,x,y){
  if(d<best){best=d;pos=[i,j]}
  }
  if(!pos)return tell('桌面滿了！移動或移除一些元件，再試一次。')
- save();P.push({k,x:pos[0],y:pos[1]});edit('加入了'+names[k]+'。點兩個金色接點拉線。')
+ save();P.push({...source,k,x:pos[0],y:pos[1]});edit('加入了'+names[k]+'。點兩個金色接點拉線。')
 }
 function connect(a,b){
  if(a===b){if(pick>=0)tell(previousMessage);pick=-1;draw();return}
@@ -185,7 +185,7 @@ function connect(a,b){
  save();W.push([a,b]);edit(a>>1===b>>1&&P[a>>1].k==='cell'?'這條線直接連到電池兩端。猜猜按下測試時，保護裝置會做什麼？':undefined)
 }
 board.onpointerdown=e=>{
- if(drag||!e.isPrimary)return
+ if(drag||!e.isPrimary||e.button!==0)return
  const o=e.target.closest('[data-pin],[data-wire],[data-part]')
  if(!o){if(pick>=0)tell(previousMessage);pick=-1;draw();return}
  const [type,id]=Object.entries(o.dataset)[0],i=+id
@@ -224,8 +224,8 @@ for(const [k,name] of Object.entries(names)){
  const b=document.createElement('button')
  b.innerHTML='<svg viewBox="-88 -67 176 119" text-anchor="middle" font-size="25">'+icon({k})+'</svg>'+name
  b.id='add-'+k
- b.onpointerdown=e=>{b.setPointerCapture(e.pointerId)}
- b.onpointerup=e=>{const [x,y]=point(e);if(y>=0&&y<=H&&x>0&&x<1000)addPart(k,x,y);else addPart(k,500,H/2)}
+ b.onpointerdown=e=>{if(e.button===0)b.setPointerCapture(e.pointerId)}
+ b.onpointerup=e=>{if(e.button!==0)return;const [x,y]=point(e);if(y>=0&&y<=H&&x>0&&x<1000)addPart(k,x,y);else addPart(k,500,H/2)}
  b.onclick=e=>{if(!e.detail)addPart(k,500,H/2)}
  $('tools').append(b)
 }

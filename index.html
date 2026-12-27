@@ -14,6 +14,13 @@ section{gap:6px 12px;align-content:center}
 #msg.won{background:#c4f5da;color:#12523e}
 #board{height:clamp(310px,calc(100dvh - 385px),540px)}
 @media(max-width:850px){#board{height:auto}.mission{flex:1 0 100%}section img{display:none}#msg,#clue{font-size:14px}#msg{min-height:calc(2.9em + 10px)}.controls button{padding:6px 10px}}
+#contextTools{position:fixed;z-index:20;padding:6px;background:#fffdf6;border:2px solid #19384a;border-radius:14px;box-shadow:0 6px 18px #071f2d44}
+#contextTools button{display:block;width:100%;text-align:left;border:0;box-shadow:none;padding:9px 14px}
+#contextTools button:hover,#contextTools button:focus{background:#d6faee}
+#contextTools button:last-child{color:#aa3426}
+#board .selected{filter:drop-shadow(0 0 6px #ffda42)}
+#board .selected rect:first-child{stroke:#ffe161;stroke-width:6;opacity:1}
+#board .wire.selected path:first-child{stroke:#ffe161}
 </style>
 <main><header><strong><i>ϟ</i> 電光小鎮</strong><span class="space"></span><span id="badge"></span><button id="map">任務地圖</button><button id="free">自由實驗</button><button id="sound" aria-label="切換音效">音效 開</button></header>
 <section>
@@ -25,7 +32,12 @@ section{gap:6px 12px;align-content:center}
 </section>
 <div id="desk"><svg id="board" xmlns="http://www.w3.org/2000/svg"></svg><canvas id="fx"></canvas><span id="status"></span></div>
 <footer><div class="tools" id="tools"></div><span class="space"></span><button id="undo">↶ 上一步</button><button id="clear">清空</button><button id="power">ϟ 通電測試</button></footer>
-<small id="tip">拖曳元件移動，點兩個接點就能拉線。同一接點可接多條線。點電線拆線，點元件操作或移除。僅限模擬，請勿用插座實驗。</small>
+<small id="tip">拖曳元件移動，點兩個接點就能拉線。同一接點可接多條線。右鍵可選取、複製或刪除。點電線拆線，點元件操作或移除。僅限模擬，請勿用插座實驗。</small>
 <dialog id="panel"><button id="close">關閉</button><h2 id="head"></h2><div id="levels"></div></dialog></main>
-<script src="engine.js"></script><script src="lab.js"></script><script src="missions.js"></script><script src="play.js"></script></html>
+<div hidden id="contextTools" role="group" aria-label="編輯電路">
+<button data-command="select">選取 Select</button>
+<button data-command="copy">複製 Copy</button>
+<button data-command="delete">刪除 Delete</button>
+</div>
+<script src="engine.js"></script><script src="lab.js"></script><script src="missions.js"></script><script src="play.js"></script><script src="context.js"></script></html>
 
