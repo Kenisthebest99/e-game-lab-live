@@ -4,7 +4,7 @@ function save(){
  if(historyStack.length>500)historyStack.shift()
 }
 function off(){
- live=false;pick=-1;result=null;anim++;$('fx').width=1000
+ live=false;pick=-1;result=null;anim++;$('blast')?.remove();$('fx').width=1000
 }
 const freeTip=$('tip').textContent
 function start(n){
@@ -47,10 +47,10 @@ function test(){
  const {hot,burn,v}=result
  live=true;win=false
  if(hot>=0||burn>=0){
- const part=P[hot>=0?hot:burn]
- off();burst(part.x,part.y,true);beep(true)
- tell(hot>=0?'滋啪！電流太大，已自動斷電。看看正負極之間有沒有繞過燈泡的捷徑，或電池方向接反。按「上一步」再改線。':'啪！燈絲燒斷了，已自動斷電。這顆燈泡只適合約 1.5 伏。請檢查電池接法，模擬燈會自動換新。','angry')
- draw();return
+ const source=hot>=0?hot:burn
+ off();beep(true)
+ tell(hot>=0?'滋啪！電流過大，已斷電。檢查短路或電池方向。':'啪！電壓過高，已斷電並換新燈泡。請檢查電池接法。','angry')
+ draw();explode(source);return
  }
  const lamps=P.map((p,i)=>p.k==='lamp'?i:-1).filter(i=>i>=0)
  const lit=lamps.filter(i=>Math.abs(v[i])>.08)

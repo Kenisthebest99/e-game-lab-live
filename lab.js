@@ -30,21 +30,99 @@ function beep(bad=false){
  }
 }
 document.addEventListener('pointerdown',()=>{if(!muted&&window.AudioContext){ac??=new AudioContext();if(ac.state==='suspended')ac.resume()}})
-function burst(x,y,fire=false){
+// SVG letterboxing and page scroll are already included in the screen matrix.
+function explode(index){
+ const canvas=document.createElement('canvas')
+ canvas.id='blast'
+ canvas.style.cssText='position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:15'
+ canvas.setAttribute('aria-hidden','true')
+ document.body.append(canvas)
+ const ctx=canvas.getContext('2d')
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+ const token=++anim, start=performance.now()
+ const random=Math.random
+ function sprite(colors){
+  const c=document.createElement('canvas')
+  c.width=c.height=160
+  const g=c.getContext('2d'),gradient=g.createRadialGradient(80,80,0,80,80,80)
+  colors.forEach((color,i)=>gradient.addColorStop(i/(colors.length-1),color))
+  g.fillStyle=gradient;g.fillRect(0,0,160,160)
+  return c
+ }
+ const flame=sprite(['#fffde6','#ffda61','#ff8320ef','#fb381887','#e8360000'])
+ const smoke=sprite(['#342434aa','#4c34459a','#39253400'])
+ const clouds=Array.from({length:14},(_,i)=>[Math.cos(i*2.4),Math.sin(i*2.4),.45+random()*.55])
+ const sparks=Array.from({length:140},(_,i)=>{
+  const angle=random()*Math.PI*2
+  return [Math.cos(angle),Math.sin(angle),.3+random()*.95,.5+random()*.95,i%3]
+ })
+ const chain=Array.from({length:12},(_,i)=>[(i%4+.25+random()*.5)/4,(Math.floor(i/4)+.25+random()*.5)/3,.04*random()])
+ function puff(image,x,y,r,a){
+  ctx.globalAlpha=Math.min(1,Math.max(0,a))
+  ctx.drawImage(image,x-r,y-r,r*2,r*2)
+ }
+ function frame(now){
+  const matrix=board.querySelector('[data-part="'+index+'"]')?.getScreenCTM()
+  const t=Math.max(0,(now-start)/1000)
+  if(!matrix||token!==anim||t>(reduced?.55:1.95)){canvas.remove();return}
+  const x=matrix.e,y=matrix.f,w=canvas.clientWidth,h=canvas.clientHeight
+  const scale=Math.min(devicePixelRatio||1,1.5)
+  if(canvas.width!==Math.round(w*scale)||canvas.height!==Math.round(h*scale)){
+   canvas.width=Math.round(w*scale);canvas.height=Math.round(h*scale)
+  }
+  ctx.setTransform(scale,0,0,scale,0,0)
+  ctx.clearRect(0,0,w,h)
+  const radius=Math.max(110,Math.min(w,h)*.31)
+  if(reduced){
+   puff(flame,x,y,85,.7*(1-t/.55))
+  }else{
+   const reach=Math.hypot(Math.max(x,w-x),Math.max(y,h-y))
+   const wave=reach*(1-Math.exp(-3.6*t))
+   ctx.globalAlpha=.32*Math.sin(Math.PI*Math.min(1,t/1.6))
+   ctx.fillStyle='#240e22';ctx.fillRect(0,0,w,h)
+   for(const [dx,dy,size] of clouds){
+    puff(smoke,x+dx*radius*size*t,y+dy*radius*size*t-80*t,radius*(.25+t*.48),Math.sin(Math.PI*t/1.95)*.62)
+   }
+   ctx.globalCompositeOperation='lighter'
+   for(const [u,v,jitter] of chain){
+    const a=t-.14-.65*Math.hypot(w*u-x,h*v-y)/reach-jitter
+    if(a>0&&a<.83)puff(flame,w*u,h*v-45*a,radius*(.14+1.1*(1-Math.exp(-6*a))),Math.sin(Math.PI*Math.sqrt(a/.83))*.76)
+   }
+   if(t<1){
+    const expansion=1-Math.exp(-7*t)
+    puff(flame,x,y,radius*(.35+expansion),1-t)
+    for(const [dx,dy,size] of clouds){
+     puff(flame,x+dx*size*radius*expansion,y+dy*size*radius*expansion-60*t,radius*(.12+.43*size*expansion),(1-t)**2)
+    }
+    ctx.globalAlpha=(1-t)**2;ctx.strokeStyle='#ffcc74';ctx.lineWidth=2+10*(1-t)
+    ctx.beginPath();ctx.arc(x,y,wave,0,Math.PI*2);ctx.stroke()
+   }
+   const distance=reach*(1-Math.exp(-2*t))
+   for(const [dx,dy,speed,life,color] of sparks){
+    if(t>=life)continue
+    const px=x+dx*distance*speed,py=y+dy*distance*speed+290*t*t
+    const tail=32*speed*Math.exp(-2*t)
+    ctx.globalAlpha=1-t/life;ctx.strokeStyle=['#fff5b4','#ff9931','#ff5227'][color]
+    ctx.lineWidth=1+speed*2;ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(px-dx*tail,py-dy*tail-7*t);ctx.stroke()
+   }
+   ctx.globalCompositeOperation='source-over'
+  }
+  requestAnimationFrame(frame)
+ }
+ frame(start)
+}
+function burst(x,y){
  const c=$('fx'),ctx=c.getContext('2d');c.width=1000;c.height=H;const start=performance.now(),token=++anim
- const dots=Array.from({length:115},(_,i)=>({x:(Math.random()-.5)*(fire?390:940),y:-Math.random()*(fire?360:510),size:3+Math.random()*9,i}))
+ const dots=Array.from({length:115},(_,i)=>({x:(Math.random()-.5)*940,y:-Math.random()*510,size:3+Math.random()*9,i}))
  function frame(t){
  if(token!==anim)return
  const a=(t-start)/1000;ctx.clearRect(0,0,1000,H)
  if(a>1.45)return
  ctx.save();ctx.translate(x,y);ctx.globalAlpha=Math.max(0,1-a/1.45)
  for(const p of dots){
- const smoke=fire&&p.i<18
- ctx.fillStyle=smoke?'#c6d3df38':(fire?['#ff4321','#ffb718','#fff7a4']:['#ffdc50','#53ffce','#ff8197','#a6baff'])[p.i% (fire?3:4)]
+ ctx.fillStyle=['#ffdc50','#53ffce','#ff8197','#a6baff'][p.i%4]
  ctx.beginPath()
- if(smoke)ctx.arc(p.x*a*.32,p.y*a*.7,12+a*32,0,7)
- else if(fire&&p.i<53)ctx.ellipse(p.x*.16,p.y*.23*a,18*(1-a*.65),35*(1-a*.65),.3*Math.sin(a*33+p.i),0,7)
- else ctx.ellipse(p.x*a,p.y*a+340*a*a,p.size*.45,p.size,a*12+p.i,0,7)
+ ctx.ellipse(p.x*a,p.y*a+340*a*a,p.size*.45,p.size,a*12+p.i,0,7)
  ctx.fill()
  }
  ctx.restore();requestAnimationFrame(frame)
