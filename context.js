@@ -24,6 +24,7 @@ board.addEventListener('contextmenu',e=>{
  const node=wire?target:board.querySelector('[data-part="'+i+'"]')
  selectedItem={wire,i,node,message:$('msg').textContent}
  node.classList.add('selected')
+ for(const button of contextTools.querySelectorAll('button'))button.disabled=!wire&&level!==FREE&&button.dataset.command!=='select'
  contextTools.hidden=false
  contextTools.style.left=Math.max(4,Math.min(e.clientX,innerWidth-contextTools.offsetWidth-6))+'px'
  contextTools.style.top=Math.max(4,Math.min(e.clientY,innerHeight-contextTools.offsetHeight-6))+'px'
@@ -33,6 +34,7 @@ function applyCommand(command){
  if(!selectedItem?.node.isConnected)return dismissTools(true)
  const {wire,i}=selectedItem
  dismissTools(command!=='select')
+ if(!wire&&level!==FREE)return tell('任務元件已鎖定，可移動，不能複製或刪除。')
  if(command==='select'){
   contextTools.querySelector('button').blur()
   tell('已選取'+(wire?'電線':names[P[i].k])+'。按 Delete 刪除、Ctrl+C 複製，或 Esc 取消。')
