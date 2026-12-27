@@ -21,8 +21,9 @@ section{gap:6px 12px;align-content:center}
 #board .selected{filter:drop-shadow(0 0 6px #ffda42)}
 #board .selected rect:first-child{stroke:#ffe161;stroke-width:6;opacity:1}
 #board .wire.selected path:first-child{stroke:#ffe161}
+@media(max-width:580px){header .space{display:none}header{justify-content:space-between;gap:4px}header button{font-size:13px;padding:6px 5px}header strong{font-size:16px}}
 </style>
-<main><header><strong><i>ϟ</i> 電光小鎮</strong><span class="space"></span><span id="badge"></span><button id="map">任務地圖</button><button id="free">自由實驗</button><button id="sound" aria-label="切換音效">音效 開</button></header>
+<main><header><strong><i>ϟ</i> 電光小鎮</strong><span class="space"></span><span id="badge"></span><button id="cloud">存檔</button><button id="map">任務地圖</button><button id="free">自由實驗</button><button id="sound" aria-label="切換音效">音效 開</button></header>
 <section>
 <img id="face" src="c-grandma-wait.webp" alt="奶奶">
 <div class="space mission"><h2 id="title"></h2><div id="goal"></div></div>
@@ -39,5 +40,5 @@ section{gap:6px 12px;align-content:center}
 <button data-command="copy">複製 Copy</button>
 <button data-command="delete">刪除 Delete</button>
 </div>
-<script src="engine.js"></script><script src="lab.js"></script><script src="missions.js"></script><script src="play.js"></script><script src="context.js"></script></html>
+<script src="engine.js"></script><script src="lab.js"></script><script src="missions.js"></script><script src="play.js"></script><script src="context.js"></script><script src="save.js"></script></html>
 

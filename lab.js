@@ -62,6 +62,16 @@ function explode(index){
   const g=c.getContext('2d'),grad=g.createRadialGradient(56,89,4,64,64,64)
   colors.forEach((v,i)=>grad.addColorStop(i/(colors.length-1),v))
   g.fillStyle=grad;g.fillRect(0,0,128,128)
+  const pixels=g.getImageData(0,0,128,128),src=pixels.data.slice()
+  for(let j=0;j<128;j++)for(let i=0;i<128;i++){
+   const n=Math.sin(i*.18+Math.sin(j*.15)*3)+Math.cos(j*.27+i*.12)+.55*Math.sin(i*.49-j*.36)+random()*.55
+   const u=Math.min(127,Math.max(0,Math.round(i+5*n)))
+   const v=Math.min(127,Math.max(0,Math.round(j+6*n)))
+   const k=4*(j*128+i),from=4*(v*128+u)
+   for(let a=0;a<3;a++)pixels.data[k+a]=src[from+a]*(1+n*.11)
+   pixels.data[k+3]=src[from+3]*Math.min(1,i/9,j/9,(127-i)/9,(127-j)/9)
+  }
+  g.putImageData(pixels,0,0)
   return c
  }
  const ash=lobe(['#ffb252','#c45d2a','#6b3830','#392938','#95807c','#44344100'])
@@ -74,22 +84,22 @@ function explode(index){
   const fade=Math.min(1,t*3,Math.max(0,(3.37-t)/.98))
   const heat=Math.max(0,1-t/2.7)
   for(let i=0;i<24;i++){
-   const f=i/24,r=span*(.14+.14*(1-f)**5+.12*f**6)
-   const u=x+(mid-x)*f+Math.sin(i*2+t*4)*r*.25
+   const f=i/24,r=span*(.18+.14*(1-f)**5+.12*f**6)
+   const u=x+(mid-x)*f+Math.sin(i*2+t*4)*r*.45
    puff(ash,u,y-height*f,r,fade)
-   puff(ember,u,y-height*f,r*.8,fade*heat)
+   puff(ember,u,y-height*f,r*.8,fade*heat*.43)
   }
   for(let i=0;i<32;i++){
    const u=(i/31-.5)*2
    puff(smoke,x+u*span*1.7,y+Math.sin(i*4)*span*.05,span*(.15+.15*Math.cos(u)),fade)
   }
   for(let row=0;row<3;row++)for(let i=0;i<21;i++){
-   const u=i/10-1,angle=t*2.3+i*2.4+row
+   const u=((i*13)%21)/10-1,angle=t*1.5+i*2.4+row
    const r=span*(.21+.045*Math.sin(angle)+.04*row)
    const px=mid+span*(u*(.62+.07*row)+.045*Math.sin(angle))
-   const py=top+span*(.17*row-.17+.18*u*u+.055*Math.cos(angle))
+   const py=top+span*(.17*row-.17+.18*u*u+.085*Math.cos(angle))
    puff(ash,px,py,r,fade)
-   puff(ember,px,py,r*.94,fade*heat*(.8+row*.25))
+   puff(ember,px,py,r*.94,fade*heat*(.65+row*.3))
   }
  }
  function puff(image,x,y,r,a){
