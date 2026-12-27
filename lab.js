@@ -56,7 +56,42 @@ function explode(index){
   const angle=random()*Math.PI*2
   return [Math.cos(angle),Math.sin(angle),.3+random()*.95,.5+random()*.95,i%3]
  })
- const chain=Array.from({length:12},(_,i)=>[(i%4+.25+random()*.5)/4,(Math.floor(i/4)+.25+random()*.5)/3,.04*random()])
+ // Pre-render shaded lobes once, then roll them around the rising crown.
+ function lobe(colors){
+  const c=document.createElement('canvas');c.width=c.height=128
+  const g=c.getContext('2d'),grad=g.createRadialGradient(56,89,4,64,64,64)
+  colors.forEach((v,i)=>grad.addColorStop(i/(colors.length-1),v))
+  g.fillStyle=grad;g.fillRect(0,0,128,128)
+  return c
+ }
+ const ash=lobe(['#ffb252','#c45d2a','#6b3830','#392938','#95807c','#44344100'])
+ const ember=lobe(['#fff7ae','#ffca45','#ff7121','#bc3418','#732721','#49183000'])
+ function mushroom(x,y,w,h,t){
+  const rise=1-Math.exp(-2.25*t)
+  const height=Math.min(h*.62,y*.74,w*.81)*rise
+  const span=Math.min(w*.38,height*.63)*(1-.35*Math.exp(-t))
+  const top=y-height,mid=x+(Math.max(span,Math.min(w-span,x))-x)*rise
+  const fade=Math.min(1,t*3,Math.max(0,(3.37-t)/.98))
+  const heat=Math.max(0,1-t/2.7)
+  for(let i=0;i<24;i++){
+   const f=i/24,r=span*(.14+.14*(1-f)**5+.12*f**6)
+   const u=x+(mid-x)*f+Math.sin(i*2+t*4)*r*.25
+   puff(ash,u,y-height*f,r,fade)
+   puff(ember,u,y-height*f,r*.8,fade*heat)
+  }
+  for(let i=0;i<32;i++){
+   const u=(i/31-.5)*2
+   puff(smoke,x+u*span*1.7,y+Math.sin(i*4)*span*.05,span*(.15+.15*Math.cos(u)),fade)
+  }
+  for(let row=0;row<3;row++)for(let i=0;i<21;i++){
+   const u=i/10-1,angle=t*2.3+i*2.4+row
+   const r=span*(.21+.045*Math.sin(angle)+.04*row)
+   const px=mid+span*(u*(.62+.07*row)+.045*Math.sin(angle))
+   const py=top+span*(.17*row-.17+.18*u*u+.055*Math.cos(angle))
+   puff(ash,px,py,r,fade)
+   puff(ember,px,py,r*.94,fade*heat*(.8+row*.25))
+  }
+ }
  function puff(image,x,y,r,a){
   ctx.globalAlpha=Math.min(1,Math.max(0,a))
   ctx.drawImage(image,x-r,y-r,r*2,r*2)
@@ -64,7 +99,7 @@ function explode(index){
  function frame(now){
   const matrix=board.querySelector('[data-part="'+index+'"]')?.getScreenCTM()
   const t=Math.max(0,(now-start)/1000)
-  if(!matrix||token!==anim||t>(reduced?.55:1.95)){canvas.remove();return}
+  if(!matrix||token!==anim||t>(reduced?.55:3.45)){canvas.remove();return}
   const x=matrix.e,y=matrix.f,w=canvas.clientWidth,h=canvas.clientHeight
   const scale=Math.min(devicePixelRatio||1,1.5)
   if(canvas.width!==Math.round(w*scale)||canvas.height!==Math.round(h*scale)){
@@ -78,16 +113,10 @@ function explode(index){
   }else{
    const reach=Math.hypot(Math.max(x,w-x),Math.max(y,h-y))
    const wave=reach*(1-Math.exp(-3.6*t))
-   ctx.globalAlpha=.32*Math.sin(Math.PI*Math.min(1,t/1.6))
+   ctx.globalAlpha=.32*Math.sin(Math.PI*Math.min(1,t/3.45))
    ctx.fillStyle='#240e22';ctx.fillRect(0,0,w,h)
-   for(const [dx,dy,size] of clouds){
-    puff(smoke,x+dx*radius*size*t,y+dy*radius*size*t-80*t,radius*(.25+t*.48),Math.sin(Math.PI*t/1.95)*.62)
-   }
+   if(t>.08)mushroom(x,y,w,h,t-.08)
    ctx.globalCompositeOperation='lighter'
-   for(const [u,v,jitter] of chain){
-    const a=t-.14-.65*Math.hypot(w*u-x,h*v-y)/reach-jitter
-    if(a>0&&a<.83)puff(flame,w*u,h*v-45*a,radius*(.14+1.1*(1-Math.exp(-6*a))),Math.sin(Math.PI*Math.sqrt(a/.83))*.76)
-   }
    if(t<1){
     const expansion=1-Math.exp(-7*t)
     puff(flame,x,y,radius*(.35+expansion),1-t)
