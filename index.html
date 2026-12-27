@@ -4,9 +4,25 @@
 @media(max-width:850px){main{padding:0 9px}header{gap:6px;padding:9px 0}strong{font-size:18px}button{font-size:14px;padding:7px}section{font-size:15px;padding:7px;gap:6px}section img{width:49px;height:58px}h2{font-size:17px}#board{height:auto;aspect-ratio:2/1}.tools{width:100%;justify-content:center;gap:5px}.tools button{padding:4px}.tools svg{width:48px;height:32px}#power{margin-left:auto}footer{gap:7px}#badge{font-size:13px}#status{font-size:11px}#desk{border-width:4px}}
 @media(max-width:580px){#board{aspect-ratio:1/1.08}#badge{display:none}.tools button{font-size:12px}.tools svg{width:42px}#power{min-width:105px;font-size:16px}#tip{font-size:13px}section img{display:none}}
 #panel{width:min(520px,94vw);max-height:85dvh}#levels h3{color:#276458;margin:16px 0 3px;font-size:16px}#levels button.done{background:#d6faee}#levels button.current{outline:3px solid #ffbc33}#labAction{background:#ffda76}#levels p{line-height:1.6}#levels output{display:block;background:#19384a;color:#fff;padding:12px;border-radius:12px;white-space:pre-line}
+section{gap:6px 12px;align-content:center}
+.mission{min-width:0;line-height:1.45}
+.controls{display:flex;gap:8px;flex-wrap:wrap}
+#clue,#msg{flex-basis:100%;padding:5px 10px;border-radius:9px;font-size:15px;line-height:1.45}
+#clue{background:#fff1be;color:#684413}
+#msg{background:#e9f7f5;min-height:calc(1.45em + 10px)}
+#hint[aria-expanded=true]{background:#ffda76}
+#msg.won{background:#c4f5da;color:#12523e}
+#board{height:clamp(310px,calc(100dvh - 385px),540px)}
+@media(max-width:850px){#board{height:auto}.mission{flex:1 0 100%}section img{display:none}#msg,#clue{font-size:14px}#msg{min-height:calc(2.9em + 10px)}.controls button{padding:6px 10px}}
 </style>
 <main><header><strong><i>ϟ</i> 電光小鎮</strong><span class="space"></span><span id="badge"></span><button id="map">任務地圖</button><button id="free">自由實驗</button><button id="sound" aria-label="切換音效">音效 開</button></header>
-<section><img id="face" src="c-grandma-wait.webp" alt="奶奶"><div class="space" aria-live="polite"><h2 id="title"></h2><div id="msg"></div></div><button id="hint">提示</button><button id="next" hidden>下一關 →</button></section>
+<section>
+<img id="face" src="c-grandma-wait.webp" alt="奶奶">
+<div class="space mission"><h2 id="title"></h2><div id="goal"></div></div>
+<div class="controls"><button id="hint" aria-expanded="false" aria-controls="clue">提示</button><button id="restart">重來</button><button id="next" hidden>下一關 →</button></div>
+<div id="clue" hidden></div>
+<div id="msg" role="status"></div>
+</section>
 <div id="desk"><svg id="board" xmlns="http://www.w3.org/2000/svg"></svg><canvas id="fx"></canvas><span id="status"></span></div>
 <footer><div class="tools" id="tools"></div><span class="space"></span><button id="undo">↶ 上一步</button><button id="clear">清空</button><button id="power">ϟ 通電測試</button></footer>
 <small id="tip">拖曳元件移動，點兩個接點就能拉線。同一接點可接多條線。點電線拆線，點元件操作或移除。僅限模擬，請勿用插座實驗。</small>

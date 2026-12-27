@@ -49,8 +49,9 @@ function magnetic(mode){
  if(mode===3)options.push([cells===1?'再串聯一顆電池':'改用一顆電池',()=>cells=3-cells])
  const key=!on?'off':mode<2?dir:strength
  if(on||trials.size)trials.add(key)
- if(mode<2?trials.has(1)&&trials.has(-1)&&trials.has('off'):trials.has(1)&&trials.has(2))return finish()
- panel(jobs[level][0],options.map(([label,act])=>[label,()=>{act();render()}]))
+ const complete=mode<2?trials.has(1)&&trials.has(-1)&&trials.has('off'):trials.has(1)&&trials.has(2)
+ if(complete)options.unshift(['完成觀察，查看原理',finish])
+ panel(jobs[level][0],options.map(([label,act])=>[label,()=>{act();if(act!==finish)render()}]))
  const out=document.createElement('output')
  out.textContent=reading+'　'+cells+' 顆電池'+(magnet?'　鐵芯線圈 '+turns+' 圈':'　導線在磁針上方')+'\n'+observation+'\n已觀察 '+trials.size+' / '+(mode<2?3:2)+' 種狀態'
  $('levels').prepend(out)
@@ -70,6 +71,7 @@ function quiz(title,hint,lesson,questions){
  const choices=[[yes,()=>++step===questions.length?finish():ask()],[no,()=>ask(why)]]
  if((level+step)%2)choices.reverse()
  panel((step+1)+'/2　'+q,choices)
+ const goal=document.createElement('p');goal.textContent='第 '+(step+1)+' 題，共 2 題　'+hint;$('levels').prepend(goal)
  if(feedback){const p=document.createElement('p');p.textContent=feedback;$('levels').prepend(p)}
  }
  ask()

@@ -30,7 +30,11 @@ function start(n){
  $('tip').hidden=activityMode
  $('face').parentElement.style.minHeight=activityMode?'240px':''
  $('next').textContent=n===FREE-1?'自由實驗 →':'下一關 →'
- tell(jobs[n][1]);draw()
+ $('goal').textContent=jobs[n][1]
+ $('clue').textContent='提示｜'+jobs[n][2]
+ showHint(false)
+ tell(activityMode?'按「開始挑戰」進入任務。':n===FREE?'選擇下方元件開始實驗。':n===0?'還差一條線！點兩個閃亮接點，再按「通電測試」。':'點選兩個金色接點拉線，接好後按「通電測試」。')
+ draw()
 }
 function mark(k){if(!seen.includes(k))seen.push(k)}
 function test(){
@@ -106,7 +110,10 @@ function test(){
  if(level>=6&&level<FREE){
  const m=missions[level-6]
  if(m.check&&m.check(v,lit,fan))success(m.lesson)
- else text=m.check?text+' '+m.task:'請按「開始挑戰」進行實驗。'
+ else if(level===7&&seen.length===1&&lit.length)text='燈亮了！點電池對調正負極，測試另一個方向。'
+ else if(level===11&&seen.includes('both')&&P[1]?.on)text='燈和風扇都在運作，現在關掉開關。'
+ else if(level===12&&seen.length===1)text='已完成一種狀態，請切換開關再觀察。'
+ else if(level>=8&&level<=12)text='還沒達成目標。請對照任務檢查接線、元件和開關。'
  }
  tell(text,win||lit.length?'happy':'wait');beep()
  if(win)award()
@@ -154,6 +161,7 @@ function inspect(i){
  choices.push([p.k==='lamp'?'拔掉燈泡':'移除元件',()=>changePart(i,'remove')])
  if(p.k==='lamp'&&live&&P.filter(q=>q.k==='lamp').length===2)choices.unshift(['先猜猜看，拔掉後另一盞會怎樣？回去看電路',()=>{}])
  panel(names[p.k],choices)
+ const goal=document.createElement('p');goal.textContent=jobs[level][1];$('levels').prepend(goal)
 }
 function point(e){
  const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(board.getScreenCTM().inverse())
@@ -236,7 +244,13 @@ function go(n){historyStack=[];start(n)}
 $('map').onclick=openMap
 $('free').onclick=()=>go(FREE)
 $('next').onclick=()=>go(level+1)
-$('hint').onclick=()=>panel('小提示',[[jobs[level][2],()=>{}],['重新開始這一關',()=>go(level)]])
+function showHint(open){
+ $('clue').hidden=!open
+ $('hint').textContent=open?'收起提示':'提示'
+ $('hint').setAttribute('aria-expanded',String(open))
+}
+$('hint').onclick=()=>showHint($('clue').hidden)
+$('restart').onclick=()=>{save();start(level)}
 window.onresize=()=>{
  const h=portrait()?1050:460
  if(H!==h){

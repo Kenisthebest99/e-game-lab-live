@@ -1,7 +1,7 @@
 const $=id=>document.getElementById(id), board=$('board')
 const names={cell:'電池',lamp:'燈泡',sw:'開關',fan:'風扇',clip:'迴紋針',rubber:'橡皮擦'}
 const jobs=[
- ['幫奶奶點亮路燈','還差一條線！把兩個閃亮的接點連起來，再按「通電測試」。','電池兩端要經過燈泡連成一圈。點電池右端，再點燈泡右端。'],
+ ['幫奶奶點亮路燈','將電池和燈泡接成一圈，讓路燈亮起來。','電池兩端要經過燈泡連成一圈。點電池右端，再點燈泡右端。'],
  ['讓奶奶能關燈','把開關接進電路，試試讓燈亮起來，再把它關掉。','把燈右端接到開關，開關另一端接電池右端。點開關切換，記得通電。'],
  ['找出導電的寶物','把橡皮擦和金屬迴紋針輪流接在缺口。兩種都測一次！','把空著的兩端分別接到材料兩側。測完點材料換另一種，接線會保留。'],
  ['兩盞燈，一條路','讓電流依序經過兩盞燈。成功後，點一盞燈試試拔掉它。','燈和燈中間接一條線，剩下的兩端分別接到電池兩端。'],
@@ -71,6 +71,7 @@ function draw(){
  $('power').textContent=live?'⏻ 斷電':'ϟ 通電測試';$('power').classList.toggle('live',live)
  $('status').textContent=live?'● 通電中':'○ 已斷電'
  $('undo').disabled=!historyStack.length&&pick<0
+ $('msg').classList.toggle('won',win)
  $('next').hidden=!win||level===FREE
  $('badge').textContent='★ '+stars.length+' / '+FREE
  $('free').classList.toggle('active',level===FREE)
