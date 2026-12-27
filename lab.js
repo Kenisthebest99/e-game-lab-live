@@ -71,10 +71,10 @@ function draw(){
  $('power').textContent=live?'⏻ 斷電':'ϟ 通電測試';$('power').classList.toggle('live',live)
  $('status').textContent=live?'● 通電中':'○ 已斷電'
  $('undo').disabled=!historyStack.length&&pick<0
- $('next').hidden=!win||level===6
- $('badge').textContent='★ '+stars.length+' / 6'
- $('free').classList.toggle('active',level===6)
- $('title').textContent=(level<6?'0'+(level+1)+'　':'')+jobs[level][0]
+ $('next').hidden=!win||level===FREE
+ $('badge').textContent='★ '+stars.length+' / '+FREE
+ $('free').classList.toggle('active',level===FREE)
+ $('title').textContent=(level<FREE?String(level+1).padStart(2,'0')+'　':'')+jobs[level][0]
  let s='<defs><radialGradient id="halo"><stop stop-color="#fffab0"/><stop offset="1" stop-color="#ffab00" stop-opacity="0"/></radialGradient></defs>'
  W.forEach(([a,b],i)=>{
  const [x,y]=pin(a),[X,Y]=pin(b),bend=y===Y?(y>H-120?-110:100):0

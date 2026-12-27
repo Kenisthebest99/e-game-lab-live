@@ -10,7 +10,12 @@ function start(n){
  off();readyPair=false;level=n;win=false;seen=[];P=[];W=[]
  const add=(k,x,y)=>P.push({k,x,y:Math.round(y*H)})
  add('cell',500,.73)
- if(n===6){add('lamp',500,.25)}
+ drag=null
+ if(n>=6&&n<FREE){
+ const m=missions[n-6]
+ P=m.parts.map((k,i)=>({k,x:[250,750,250,750][i],y:Math.round(H*(i<2?.7:.25))}))
+ W=m.wires.map(w=>[...w])
+ }else if(n===FREE){add('lamp',500,.25)}
  else if(n===5)add('fan',500,.25)
  else if(n===0){add('lamp',500,.25);W=[[0,2]]}
  else{
@@ -18,6 +23,13 @@ function start(n){
  add(['','sw','rubber','lamp','lamp'][n],720,.26)
  if(n===1||n===2)W=[[0,2]]
  }
+ const activityMode=!!missions[n-6]?.activity
+ $('labAction').hidden=!activityMode
+ $('desk').hidden=activityMode
+ $('tools').parentElement.style.display=activityMode?'none':''
+ $('tip').hidden=activityMode
+ $('face').parentElement.style.minHeight=activityMode?'240px':''
+ $('next').textContent=n===FREE-1?'自由實驗 →':'下一關 →'
  tell(jobs[n][1]);draw()
 }
 function mark(k){if(!seen.includes(k))seen.push(k)}
@@ -51,7 +63,7 @@ function test(){
  if(pair)text=pair==='串聯'?'串聯！兩盞燈共用一條路，分到的電壓較少。':'並聯！每盞都有自己的路，電壓跟電池差不多。'
  }
  const success=t=>{win=true;text=t}
- if(level===6&&lamps.length===1&&lit.length&&P.filter(p=>p.k==='cell').length===2){
+ if(level===FREE&&lamps.length===1&&lit.length&&P.filter(p=>p.k==='cell').length===2){
  const cells=P.flatMap((p,i)=>p.k==='cell'?[i]:[])
  const links=(a,b)=>W.some(w=>w.includes(a)&&w.includes(b))
  const [a,b]=cells.map(i=>2*i+Number(!!P[i].flip))
@@ -91,13 +103,18 @@ function test(){
  mark(Math.sign(v[fan]));text='風扇正往'+(v[fan]>0?'順':'逆')+'時針轉！點電池，把正負極對調。'
  if(seen.length===2)success('風扇反轉了！電池正負極對調，通過馬達的電流方向也反過來了。')
  }
+ if(level>=6&&level<FREE){
+ const m=missions[level-6]
+ if(m.check&&m.check(v,lit,fan))success(m.lesson)
+ else text=m.check?text+' '+m.task:'請按「開始挑戰」進行實驗。'
+ }
  tell(text,win||lit.length?'happy':'wait');beep()
  if(win)award()
  draw()
 }
 function award(){
  if(!stars.includes(level)){stars.push(level);try{localStorage.setItem('glow-stars',JSON.stringify(stars))}catch{}}
- burst(500,H*.55);$('next').textContent=level===5?'自由實驗 →':'下一關 →'
+ burst(500,H*.55);$('next').textContent=level===FREE-1?'自由實驗 →':'下一關 →'
 }
 function edit(message){
  off();win=false;tell(message||'接好了嗎？按「通電測試」看看。');draw()
@@ -215,9 +232,9 @@ $('undo').onclick=()=>{
  if(live)result=solve(P,W)
  tell(s.text,win?'happy':'wait');draw()
 }
-function go(n){save();start(n)}
-$('map').onclick=()=>panel('任務地圖',jobs.map(([t],i)=>[(stars.includes(i)?'★ ':'☆ ')+(i<6?i+1+'. ':'')+t,()=>go(i)]))
-$('free').onclick=()=>go(6)
+function go(n){historyStack=[];start(n)}
+$('map').onclick=openMap
+$('free').onclick=()=>go(FREE)
 $('next').onclick=()=>go(level+1)
 $('hint').onclick=()=>panel('小提示',[[jobs[level][2],()=>{}],['重新開始這一關',()=>go(level)]])
 window.onresize=()=>{
